@@ -1,0 +1,74 @@
+Как можно изменить запись вида prsC->Surename чтобы можно было обратиться к полю через оператор точка.
+(*prsC).Surename
+
+
+Как нужно 
+передавать список в функцию (по адресу, по значению или еще как-то
+????).
+по значению
+
+
+Задание:
+Вопрос, какие из этих трех функций являются рабочими, а какие 
+нет и почему (обоснуйте ответ). А также, попытайтесь оценить 
+их возможности у какой функции их большего всего.
+
+
+Первая функция не работает так как при вызове создаётся локальная копия, а затем она просто уничтожается.
+Наибольшими возможностями обладает функция 4 (struct point * addToHead(struct point **list, int x, int y)).Она автоматически обновляет указатель на голову списка и позволяет сразу получить прямой указатель на только что добавленный узел.
+
+почему должен быть такой порядок!!
+
+такой порядок нужен чтобы не разименовать 0.
+
+Вопрос, если current будет стоять на последнем элементе, элемент PtrIx
+будет добавлен в хвост корректно? Проверьте!!!
+
+элемент будет добавлен корректно 
+
+
+Задание. Напишите реализацию добавления элемента перед заданным.
+#include <stdlib.h>
+
+struct point {
+    int x;
+    int y;
+    struct point *next;
+};
+
+struct point *addBefore(struct point **list, int target_x, int target_y, int new_x, int new_y) {
+    if (list == NULL || *list == NULL) {
+        return NULL;
+    }
+
+    struct point *prev = NULL;
+    struct point *current = *list;
+
+    
+    while (current != NULL && (current->x != target_x || current->y != target_y)) {
+        prev = current;
+        current = current->next;
+    }
+
+    if (current == NULL) {
+        return NULL;
+    }
+
+    struct point *PtrIx = (struct point *)malloc(sizeof(struct point));
+    if (PtrIx == NULL) {
+        return NULL; 
+    }
+    PtrIx->x = new_x;
+    PtrIx->y = new_y;
+
+    if (prev == NULL) {
+        PtrIx->next = *list;
+        *list = PtrIx;
+    } else {
+  
+        PtrIx->next = current;
+        prev->next = PtrIx;
+    }
+
+    return PtrIx;
+}
